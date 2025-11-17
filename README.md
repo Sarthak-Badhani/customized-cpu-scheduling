@@ -86,3 +86,56 @@ You’ll get an ASCII Gantt, per-process table, and aggregate metrics.
 
 **Why DABP is unique**  
 It smoothly blends **aging** (fairness/anti-starvation) with **data-driven burst prediction** (SJF-style efficiency). The single scoring rule yields an interpretable, tunable policy you can benchmark head-to-head with classical baselines.
+
+---
+
+## Run the minimal API + Frontend (local)
+
+This project now includes a simple Flask API and a tiny React frontend to run simulations from the browser.
+
+### 1) Backend (Flask on port 5000)
+
+Requirements are in `backend/requirements.txt`.
+
+```cmd
+cd /d x:\OS\cpu_scheduler_dabp_project\scheduler_project\backend
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py
+```
+
+Endpoints:
+- `GET /` → health text: "Scheduler API running"
+- `GET /workloads` → list sample workloads from `workloads/`
+- `POST /simulate` → body:
+  ```json
+  {
+    "algorithm": "FCFS",
+    "params": {},
+    "workload": {"processes": [{"pid": "P1", "arrival": 0, "burst": 5}]}
+  }
+  ```
+  Notes: `arrival_time` is also accepted as an alias for `arrival`.
+
+### 2) Frontend (React on port 3000)
+
+The frontend is a very small CRA-style app under `frontend/`.
+
+```cmd
+cd /d x:\OS\cpu_scheduler_dabp_project\scheduler_project\frontend
+npm install
+npm start
+```
+
+The frontend is configured with a development proxy to `http://localhost:5000` so calls like `/simulate` are forwarded to Flask.
+
+### 3) Try it
+1. Start the Flask server first (port 5000).
+2. Start the React dev server (port 3000).
+3. Open http://localhost:3000 and click "Run Simulation".
+
+Results page shows:
+- ASCII Gantt chart
+- Metrics table
+- Raw timeline JSON
